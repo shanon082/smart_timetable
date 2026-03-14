@@ -1,3 +1,14 @@
-from django.shortcuts import render
+from timetable_saas.api import TenantScopedModelViewSet
 
-# Create your views here.
+from .models import Metric, Report
+from .serializers import MetricSerializer, ReportSerializer
+
+
+class MetricViewSet(TenantScopedModelViewSet):
+    queryset = Metric.objects.all()
+    serializer_class = MetricSerializer
+
+
+class ReportViewSet(TenantScopedModelViewSet):
+    queryset = Report.objects.all()
+    serializer_class = ReportSerializer
