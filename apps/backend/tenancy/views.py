@@ -1,6 +1,6 @@
 from rest_framework import permissions, viewsets
 
-from timetable_saas.api import get_tenant_for_request
+from timetable_saas.api import TenantRolePermission, get_tenant_for_request
 
 from .models import SubscriptionPlan, Tenant, TenantMembership, TenantSubscription
 from .serializers import (
@@ -12,8 +12,10 @@ from .serializers import (
 
 
 class TenantViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, TenantRolePermission]
     serializer_class = TenantSerializer
+    read_role = "student"
+    write_role = "admin"
 
     def get_queryset(self):
         if self.request.user.is_superuser:
@@ -22,14 +24,18 @@ class TenantViewSet(viewsets.ModelViewSet):
 
 
 class SubscriptionPlanViewSet(viewsets.ReadOnlyModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, TenantRolePermission]
+    read_role = "admin"
+    write_role = "admin"
     queryset = SubscriptionPlan.objects.all()
     serializer_class = SubscriptionPlanSerializer
 
 
 class TenantSubscriptionViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, TenantRolePermission]
     serializer_class = TenantSubscriptionSerializer
+    read_role = "admin"
+    write_role = "admin"
 
     def get_queryset(self):
         tenant = get_tenant_for_request(self.request)
@@ -40,8 +46,10 @@ class TenantSubscriptionViewSet(viewsets.ModelViewSet):
 
 
 class TenantMembershipViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, TenantRolePermission]
     serializer_class = TenantMembershipSerializer
+    read_role = "admin"
+    write_role = "admin"
 
     def get_queryset(self):
         tenant = get_tenant_for_request(self.request)

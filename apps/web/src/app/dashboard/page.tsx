@@ -73,6 +73,30 @@ export default function DashboardPage() {
           >
             Refresh
           </button>
+          <a
+            className="rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-[var(--ink)]"
+            href="/admin"
+          >
+            Admin
+          </a>
+          <a
+            className="rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-[var(--ink)]"
+            href="/lecturer"
+          >
+            Lecturer
+          </a>
+          <a
+            className="rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-[var(--ink)]"
+            href="/student"
+          >
+            Student
+          </a>
+          <a
+            className="rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-[var(--ink)]"
+            href="/setup"
+          >
+            Setup
+          </a>
           <button
             className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-semibold text-white"
             onClick={handleLogout}

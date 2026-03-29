@@ -24,6 +24,46 @@ class UserProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at", "updated_at"]
 
 
+class TenantUserSerializer(serializers.ModelSerializer):
+    role = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "email", "first_name", "last_name", "is_active", "role"]
+        read_only_fields = ["id", "is_active", "role"]
+
+    def get_role(self, obj):
+        tenant = self.context.get("tenant")
+        if not tenant:
+            return None
+        membership = obj.tenant_memberships.filter(tenant=tenant, is_active=True).first()
+        return membership.role if membership else None
+
+
+class TenantUserCreateSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    password = serializers.CharField(min_length=8, write_only=True)
+    role = serializers.ChoiceField(choices=TenantMembership.ROLE_CHOICES)
+
+    def create(self, validated_data):
+        tenant = self.context["tenant"]
+        role = validated_data.pop("role")
+        email = validated_data["email"]
+        password = validated_data.pop("password")
+
+        user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=password,
+            first_name=validated_data.get("first_name", ""),
+            last_name=validated_data.get("last_name", ""),
+        )
+        TenantMembership.objects.create(tenant=tenant, user=user, role=role, is_active=True)
+        return user
+
+
 class SignupSerializer(serializers.Serializer):
     tenant_name = serializers.CharField(max_length=200)
     tenant_slug = serializers.SlugField(max_length=80)

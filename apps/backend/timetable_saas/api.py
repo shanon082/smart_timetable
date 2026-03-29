@@ -7,6 +7,14 @@ from rest_framework import exceptions, permissions, viewsets
 
 from tenancy.models import Tenant, TenantMembership
 
+ROLE_RANK = {
+    "student": 1,
+    "teacher": 2,
+    "staff": 3,
+    "admin": 4,
+    "owner": 5,
+}
+
 
 def _get_tenant_id(request) -> Optional[str]:
     return request.headers.get("X-Tenant-ID") or request.query_params.get("tenant_id")
@@ -39,8 +47,36 @@ def get_tenant_for_request(request) -> Tenant:
     raise exceptions.ValidationError({"tenant_id": "Tenant context required."})
 
 
+def get_membership_role(user, tenant: Tenant) -> Optional[str]:
+    membership = TenantMembership.objects.filter(user=user, tenant=tenant, is_active=True).first()
+    return membership.role if membership else None
+
+
+class TenantRolePermission(permissions.BasePermission):
+    read_role = "student"
+    write_role = "staff"
+
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        if request.user.is_superuser:
+            return True
+
+        tenant = get_tenant_for_request(request)
+        required_role = getattr(view, "write_role", self.write_role)
+        if request.method in permissions.SAFE_METHODS:
+            required_role = getattr(view, "read_role", self.read_role)
+
+        role = get_membership_role(request.user, tenant)
+        if not role:
+            return False
+
+        return ROLE_RANK.get(role, 0) >= ROLE_RANK.get(required_role, 0)
+
+
 class TenantScopedModelViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, TenantRolePermission]
 
     def get_tenant(self) -> Tenant:
         return get_tenant_for_request(self.request)

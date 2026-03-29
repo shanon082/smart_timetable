@@ -7,8 +7,12 @@ from .serializers import AnnouncementSerializer, NotificationSerializer
 class NotificationViewSet(TenantScopedModelViewSet):
     queryset = Notification.objects.all()
     serializer_class = NotificationSerializer
+    read_role = "student"
+    write_role = "staff"
 
 
 class AnnouncementViewSet(TenantScopedModelViewSet):
     queryset = Announcement.objects.all()
     serializer_class = AnnouncementSerializer
+    read_role = "student"
+    write_role = "staff"
